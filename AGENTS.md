@@ -11,10 +11,11 @@ dependencies (`pyproject.toml` has none).
   Use `.venv\Scripts\python.exe` for every command; a bare `python` may pick a
   different interpreter and fail to import `stationdata`.
 - If the import breaks: `.venv\Scripts\pip install -e .`
-- No test suite, lint, format, or typecheck config exists. `pytest` is installed
-  but currently collects 0 tests; add tests under `tests/` when a task warrants.
+- Tests live in `tests/` and run with `pytest` (no lint, format, or typecheck
+  config exists). `tests/test_stats.py` covers `daily_stats`/`weekly_stats` with
+  hand-written readings; add new tests there or in a sibling file.
 - Before reporting a task complete, run `.\.venv\Scripts\python.exe -m pytest`.
-  With no tests present it exits 5 (`no tests ran`) — expected, not a failure.
+  It should exit 0; exit code 5 means no tests were collected.
 
 ## Public API traps
 
@@ -23,10 +24,10 @@ dependencies (`pyproject.toml` has none).
   `__all__` are the source of truth for exported names.
 - `load_csv` returns a list of dicts: `time` is a `datetime`; `temperature_c`
   and `humidity` are `float` or `None` (CSV gaps are empty or `NA`).
-- `daily_stats` returns `{date: {"mean", "min", "max"}}` sorted by date. Its
-  `mean` divides by **all** readings for the day, including `None`, so days with
-  gaps are understated. Leave this behavior alone unless the task explicitly
-  asks about it (it may be a deliberate course exercise).
+- `daily_stats` returns `{date: {"mean", "min", "max"}}` sorted by date;
+  `weekly_stats` does the same keyed by ISO week label (`"2026-W40"`). Both
+  average only the non-`None` readings, so gaps do not skew the mean. A day or
+  week with no valid reading keeps its key with `mean`/`min`/`max` all `None`.
 - `flag_outliers(readings, field=..., low=-60.0, high=60.0)` compares against
   fixed bounds and skips `None`.
 

@@ -3,6 +3,22 @@
 from collections import defaultdict
 
 
+def _summarize(values):
+    """Return mean, min and max of the values that are not ``None``.
+
+    A day or week without a single valid reading keeps its key and reports
+    ``None`` for all three statistics.
+    """
+    valid = [v for v in values if v is not None]
+    if not valid:
+        return {"mean": None, "min": None, "max": None}
+    return {
+        "mean": sum(valid) / len(valid),
+        "min": min(valid),
+        "max": max(valid),
+    }
+
+
 def daily_stats(readings, field="temperature_c"):
     """Compute mean, min and max of ``field`` for each day.
 
@@ -15,12 +31,7 @@ def daily_stats(readings, field="temperature_c"):
 
     stats = {}
     for day, values in sorted(by_day.items()):
-        valid = [v for v in values if v is not None]
-        stats[day] = {
-            "mean": sum(valid) / len(values),
-            "min": min(valid),
-            "max": max(valid),
-        }
+        stats[day] = _summarize(values)
     return stats
 
 
@@ -38,10 +49,5 @@ def weekly_stats(readings, field="temperature_c"):
 
     stats = {}
     for (iso_year, iso_week), values in sorted(by_week.items()):
-        valid = [v for v in values if v is not None]
-        stats["%d-W%02d" % (iso_year, iso_week)] = {
-            "mean": sum(valid) / len(values),
-            "min": min(valid),
-            "max": max(valid),
-        }
+        stats["%d-W%02d" % (iso_year, iso_week)] = _summarize(values)
     return stats
