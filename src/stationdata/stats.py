@@ -13,7 +13,7 @@ def _summarize_readings(values):
     if not valid:
         return {"mean": None, "min": None, "max": None}
     return {
-        "mean": sum(valid) / len(values),
+        "mean": sum(valid) / len(valid),
         "min": min(valid),
         "max": max(valid),
     }
