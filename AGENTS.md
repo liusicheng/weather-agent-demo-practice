@@ -35,6 +35,9 @@ dependencies (`pyproject.toml` has none).
 `data/station_2026-09.csv` is 720 hourly rows for September 2026 with `NA` gaps
 and at least one out-of-range temperature, so it exercises every function.
 
+Weather CSVs live in `data/` and are read with `stationdata.load_csv`; the October
+sample is at `data/station_2026-10.csv`.
+
 ## Conventions
 
 - Standard library only (`csv`, `datetime`, `collections`); ask the user before
