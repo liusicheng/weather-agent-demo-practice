@@ -3,7 +3,7 @@
 from collections import defaultdict
 
 
-def _summarize(values):
+def _summarize_readings(values):
     """Return mean, min and max of the values that are not ``None``.
 
     A day or week without a single valid reading keeps its key and reports
@@ -31,7 +31,7 @@ def daily_stats(readings, field="temperature_c"):
 
     stats = {}
     for day, values in sorted(by_day.items()):
-        stats[day] = _summarize(values)
+        stats[day] = _summarize_readings(values)
     return stats
 
 
@@ -49,5 +49,5 @@ def weekly_stats(readings, field="temperature_c"):
 
     stats = {}
     for (iso_year, iso_week), values in sorted(by_week.items()):
-        stats["%d-W%02d" % (iso_year, iso_week)] = _summarize(values)
+        stats["%d-W%02d" % (iso_year, iso_week)] = _summarize_readings(values)
     return stats
